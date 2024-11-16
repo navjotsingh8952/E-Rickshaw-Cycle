@@ -24,9 +24,6 @@
     <string name="select_pickup_location">Select Pickup Location</string>
     <string name="select_drop_location">Select Drop Location</string>
     <string name="confirm">Confirm</string>
-    <!-- Strings used for fragments for navigation -->
-    <string name="first_fragment_label">First Fragment</string>
-    <string name="second_fragment_label">Second Fragment</string>
     <string name="next">Next</string>
     <string name="previous">Previous</string>
 
