@@ -1,4 +1,4 @@
-package com.projects.solace;
+package com.projects.solace.common;
 
 import com.projects.solace.models.DataModifiedModel;
 import com.projects.solace.models.ResponseModel;

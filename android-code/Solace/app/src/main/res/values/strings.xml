@@ -18,6 +18,20 @@
     <string name="note_for_user"><b>Note -</b> Cost calculation is started at the time when the user start the ride</string>
     <string name="ride_duration">Ride Duration</string>
     <string name="duration">%s minutes</string>
-    <string name="pay" >Pay</string>
+    <string name="pay">Pay</string>
     <string name="ride_date_time"><![CDATA[Ride date & time]]></string>
+    <string name="logout">Logout</string>
+    <string name="select_pickup_location">Select Pickup Location</string>
+    <string name="select_drop_location">Select Drop Location</string>
+    <string name="confirm">Confirm</string>
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">First Fragment</string>
+    <string name="second_fragment_label">Second Fragment</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+
+    <string name="where_are_you_going">Where are you going?</string>
+    <string name="pickup">Pickup:</string>
+    <string name="drop">Drop:</string>
+    <string name="distance">Distance:</string>
 </resources>

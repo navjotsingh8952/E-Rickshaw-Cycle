@@ -1,4 +1,4 @@
-package com.projects.solace;
+package com.projects.solace.common;
 
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;

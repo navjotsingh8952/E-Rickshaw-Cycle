@@ -2,16 +2,18 @@ package com.projects.solace.student.ecycle;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 
-import com.projects.solace.IotApiService;
 import com.projects.solace.R;
-import com.projects.solace.RetrofitClient;
+import com.projects.solace.common.IotApiService;
+import com.projects.solace.common.RetrofitClient;
 import com.projects.solace.models.DataModifiedModel;
 import com.projects.solace.models.FieldModel;
 import com.projects.solace.models.ResponseModel;
@@ -32,15 +34,19 @@ public class RideActivity extends AppCompatActivity {
     Button btnSlot;
 
     LinearLayout llRide;
-    private DataModifiedModel dataModel = null;
-
     String money, slot, duration;
+    private DataModifiedModel dataModel = null;
     private int bikeId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_ride);
+        Toolbar toolbar = findViewById(R.id.mToolbar);
+        setSupportActionBar(toolbar);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true); // Show the back button
+        getSupportActionBar().setHomeButtonEnabled(true); // This ensures the button is clickable
+
         findId();
         listeners();
         getDataFromServer();
@@ -171,4 +177,13 @@ public class RideActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        // Handle back button press
+        if (item.getItemId() == android.R.id.home) {
+            onBackPressed();  // Navigate back to the previous activity
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
 }

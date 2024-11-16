@@ -47,6 +47,7 @@ public class DataModifiedModel {
     public FieldModel getField9() {
         return field9;
     }
+
     public FieldModel getField10() {
         return field10;
     }

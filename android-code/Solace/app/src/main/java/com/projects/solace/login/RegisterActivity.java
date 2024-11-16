@@ -1,4 +1,4 @@
-package com.projects.solace;
+package com.projects.solace.login;
 
 import android.os.Bundle;
 import android.util.Log;
@@ -8,17 +8,16 @@ import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.database.ChildEventListener;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.projects.solace.R;
 import com.projects.solace.models.User;
 
 public class RegisterActivity extends AppCompatActivity {

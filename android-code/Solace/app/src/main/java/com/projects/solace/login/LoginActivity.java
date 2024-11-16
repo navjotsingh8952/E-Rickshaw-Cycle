@@ -1,7 +1,9 @@
-package com.projects.solace;
+package com.projects.solace.login;
 
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -18,16 +20,17 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.projects.solace.R;
+import com.projects.solace.common.Constants;
 import com.projects.solace.driver.DriverActivity;
 import com.projects.solace.models.User;
-import com.projects.solace.student.MainActivity;
+import com.projects.solace.student.StudentActivity;
 
 public class LoginActivity extends AppCompatActivity {
+    private final Context context = LoginActivity.this;
     private EditText loginEmailEditText, loginPasswordEditText;
     private FirebaseAuth mAuth;
     private DatabaseReference databaseReference;
-
-    private final Context context = LoginActivity.this;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +56,10 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
         findViewById(R.id.loginButton).setOnClickListener(v -> {
+            ProgressDialog progressDialog = new ProgressDialog(this);
+            progressDialog.setMessage("Logging in, please wait...");
+            progressDialog.setCancelable(false); // Prevent dismissing by clicking outside
+            progressDialog.show();
             String email = loginEmailEditText.getText().toString().trim();
             String password = loginPasswordEditText.getText().toString().trim();
 
@@ -69,13 +76,17 @@ public class LoginActivity extends AppCompatActivity {
                             assert user != null;
                             doLogin(user.getUid());
                         } else {
+                            loginPasswordEditText.setText("");
                             Toast.makeText(LoginActivity.this, "Login Failed", Toast.LENGTH_SHORT).show();
                         }
+                        progressDialog.dismiss();
                     });
         });
     }
 
     private void doLogin(String userUid) {
+
+
         databaseReference.child(userUid).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
@@ -83,12 +94,19 @@ public class LoginActivity extends AppCompatActivity {
                     User user = dataSnapshot.getValue(User.class);
 
                     if (user != null) {
-                        // Access the user data
                         String userType = user.getUserType();
+                        String email = user.getEmail();
+                        SharedPreferences sharedPreferences = getSharedPreferences("MyPrefs", MODE_PRIVATE);
+                        SharedPreferences.Editor editor = sharedPreferences.edit();
+                        editor.putString("email", email);
+                        editor.putString("userType", userType);
+                        editor.putBoolean("isLoggedIn", true);
+                        editor.apply();
+                        // Access the user data
                         // Perform other operations with the retrieved user data
                         Toast.makeText(context, "Login Successful", Toast.LENGTH_SHORT).show();
                         if (Constants.getUserTypeFromString(userType) == Constants.UserType.STUDENT) {
-                            Intent intent = new Intent(context, MainActivity.class);
+                            Intent intent = new Intent(context, StudentActivity.class);
                             startActivity(intent);
                             finish();
                         } else {

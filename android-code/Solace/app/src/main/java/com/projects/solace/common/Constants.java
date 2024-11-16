@@ -1,9 +1,8 @@
-package com.projects.solace;
+package com.projects.solace.common;
+
+import com.google.android.gms.maps.model.LatLng;
 
 public class Constants {
-    public enum UserType {
-        DRIVER, STUDENT
-    }
     // Method to get the enum value from a string
     public static UserType getUserTypeFromString(String userTypeString) {
         try {
@@ -14,5 +13,14 @@ public class Constants {
             return null; // or throw an exception, depending on your use case
         }
     }
+
+    public enum UserType {
+        DRIVER, STUDENT
+    }
+
+    public static final String API_KEY = "AIzaSyA-Wq9y8nWdWMkkR3YhBnfSgUL-73g-KPg";
+    public static LatLng pickupLatLng, dropLatLng;
+    public static String dropLocationName, pickupLocationName;
+    public static String distance;
 
 }
