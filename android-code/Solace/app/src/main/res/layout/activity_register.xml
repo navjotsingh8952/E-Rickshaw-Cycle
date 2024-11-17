@@ -13,6 +13,7 @@
         android:layout_height="120dp"
         android:layout_gravity="center"
         android:layout_marginTop="16dp"
+        android:contentDescription="@string/app_name"
         android:src="@drawable/ic_rickshaw" />
 
     <!-- App Name Below Logo -->
@@ -38,7 +39,25 @@
         app:hintTextColor="@color/colorAccent">
 
         <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/emailEditText"
+            android:id="@+id/etName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/name"
+            android:textColor="@color/textColorPrimary"
+            android:textColorHint="@color/textColorSecondary" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Email Input -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"
+        app:boxBackgroundMode="filled"
+        app:hintTextColor="@color/colorAccent">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etEmail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/email"
@@ -59,7 +78,7 @@
         app:passwordToggleTint="@color/colorAccent">
 
         <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/passwordEditText"
+            android:id="@+id/etPassword"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/password"
@@ -80,31 +99,31 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginEnd="10dp"
-            android:text="Register as"
+            android:text="@string/register_as"
             android:textColor="@color/textColorPrimary"
             android:textSize="16sp"
             android:textStyle="bold" />
 
         <!-- User Type Radio Group -->
         <RadioGroup
-            android:id="@+id/userTypeRadioGroup"
+            android:id="@+id/rgUserType"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:orientation="horizontal">
 
             <RadioButton
-                android:id="@+id/driverRadioButton"
+                android:id="@+id/rbDriver"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Driver"
+                android:text="@string/driver"
                 android:textColor="@color/textColorPrimary" />
 
             <RadioButton
-                android:id="@+id/studentRadioButton"
+                android:id="@+id/rbSstudent"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Student"
+                android:text="@string/student"
                 android:textColor="@color/textColorPrimary" />
         </RadioGroup>
 
@@ -118,7 +137,7 @@
         android:backgroundTint="@color/buttonBackground"
         android:elevation="6dp"
         android:padding="16dp"
-        android:text="Register"
+        android:text="@string/register"
         android:textAllCaps="false"
         android:textColor="@color/textColorPrimary" />
 
@@ -129,7 +148,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_marginTop="16dp"
-        android:text="Already have an account? Login"
+        android:text="@string/already_have_an_account_login"
         android:textColor="@color/colorPrimary"
         android:textSize="16sp"
         android:textStyle="bold" />

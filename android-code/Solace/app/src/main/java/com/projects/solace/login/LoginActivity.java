@@ -53,6 +53,7 @@ public class LoginActivity extends AppCompatActivity {
 
                 Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
                 startActivity(intent);
+                finish();
             }
         });
         findViewById(R.id.loginButton).setOnClickListener(v -> {
@@ -96,10 +97,14 @@ public class LoginActivity extends AppCompatActivity {
                     if (user != null) {
                         String userType = user.getUserType();
                         String email = user.getEmail();
+                        String name = user.getName();
+                        Constants.email = email;
+                        Constants.name = name;
                         SharedPreferences sharedPreferences = getSharedPreferences("MyPrefs", MODE_PRIVATE);
                         SharedPreferences.Editor editor = sharedPreferences.edit();
                         editor.putString("email", email);
                         editor.putString("userType", userType);
+                        editor.putString("name", name);
                         editor.putBoolean("isLoggedIn", true);
                         editor.apply();
                         // Access the user data

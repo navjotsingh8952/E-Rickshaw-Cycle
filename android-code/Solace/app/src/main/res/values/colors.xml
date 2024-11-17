@@ -19,7 +19,8 @@
     <color name="buttonBackground">#00796B</color> <!-- Teal for buttons to match primary color -->
 
     <!-- Divider color -->
-    <color name="dividerColor">#BDBDBD</color> <!-- Light grey for dividers to maintain separation -->
+    <color name="dividerColor">#BDBDBD
+    </color> <!-- Light grey for dividers to maintain separation -->
 
 
     <color name="white">#FFFFFF</color>

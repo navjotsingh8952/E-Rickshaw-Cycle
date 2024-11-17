@@ -31,4 +31,11 @@
     <string name="pickup">Pickup:</string>
     <string name="drop">Drop:</string>
     <string name="distance">Distance:</string>
+    <string name="name">Name</string>
+    <string name="student">Student</string>
+    <string name="driver">Driver</string>
+    <string name="register">Register</string>
+    <string name="already_have_an_account_login">Already have an account? Login</string>
+    <string name="register_as">Register as</string>
+    <string name="estimate">Estimate:</string>
 </resources>

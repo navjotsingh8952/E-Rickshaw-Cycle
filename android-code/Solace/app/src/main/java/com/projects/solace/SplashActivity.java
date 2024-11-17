@@ -27,9 +27,11 @@ public class SplashActivity extends AppCompatActivity {
         // Retrieving data from SharedPreferences
         SharedPreferences sharedPreferences = getSharedPreferences("MyPrefs", MODE_PRIVATE);
         String email = sharedPreferences.getString("email", null);
+        String name = sharedPreferences.getString("name", null);
         String userType = sharedPreferences.getString("userType", null);
         boolean isLoggedIn = sharedPreferences.getBoolean("isLoggedIn", false);
-
+        Constants.email = email;
+        Constants.name = name;
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {

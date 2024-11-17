@@ -1,16 +1,24 @@
 package com.projects.solace.models;
 
+
 public class User {
+    public String name;
     public String email;
     public String userType;
+    public String token;
 
     public User() {
-        // Default constructor required for calls to DataSnapshot.getValue(User.class)
     }
 
-    public User(String email, String userType) {
+    public User(String name, String email, String userType, String token) {
+        this.name = name;
         this.email = email;
         this.userType = userType;
+        this.token = token;
+    }
+
+    public String getName() {
+        return name;
     }
 
     public String getEmail() {
@@ -19,5 +27,9 @@ public class User {
 
     public String getUserType() {
         return userType;
+    }
+
+    public String getToken() {
+        return token;
     }
 }

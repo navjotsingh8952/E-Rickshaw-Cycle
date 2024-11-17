@@ -19,40 +19,6 @@ public class DirectionsResponse {
         return new ArrayList<>();
     }
 
-    public static class Route {
-        @SerializedName("overview_polyline")
-        OverviewPolyline overviewPolyline;
-        @SerializedName("legs")
-        private List<Leg> legs;
-
-        public List<Leg> getLegs() {
-            return legs;
-        }
-    }
-
-    public class Leg {
-        @SerializedName("distance")
-        private Distance distance;
-
-        public Distance getDistance() {
-            return distance;
-        }
-    }
-
-    public class Distance {
-        @SerializedName("text")
-        private String text;
-
-        public String getText() {
-            return text;
-        }
-    }
-
-    public static class OverviewPolyline {
-        @SerializedName("points")
-        String points;
-    }
-
     public String getRouteDistance() {
         if (routes != null && !routes.isEmpty()) {
             return routes.get(0).getLegs().get(0).getDistance().getText();
@@ -89,6 +55,40 @@ public class DirectionsResponse {
             polyline.add(new LatLng(lat / 1E5, lng / 1E5));
         }
         return polyline;
+    }
+
+    public static class Route {
+        @SerializedName("overview_polyline")
+        OverviewPolyline overviewPolyline;
+        @SerializedName("legs")
+        private List<Leg> legs;
+
+        public List<Leg> getLegs() {
+            return legs;
+        }
+    }
+
+    public static class OverviewPolyline {
+        @SerializedName("points")
+        String points;
+    }
+
+    public class Leg {
+        @SerializedName("distance")
+        private Distance distance;
+
+        public Distance getDistance() {
+            return distance;
+        }
+    }
+
+    public class Distance {
+        @SerializedName("text")
+        private String text;
+
+        public String getText() {
+            return text;
+        }
     }
 
 }

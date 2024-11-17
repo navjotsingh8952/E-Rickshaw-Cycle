@@ -1,10 +1,17 @@
 package com.projects.solace.common;
 
+import com.projects.solace.models.ApiResponse;
+import com.projects.solace.models.BookingModel;
 import com.projects.solace.models.DataModifiedModel;
 import com.projects.solace.models.ResponseModel;
 
+import java.util.HashMap;
+import java.util.List;
+
 import retrofit2.Call;
+import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.POST;
 import retrofit2.http.Query;
 
 public interface IotApiService {
@@ -19,4 +26,22 @@ public interface IotApiService {
     Call<ResponseModel> set_fields(@Query("id") int id,
                                    @Query("field") int field,
                                    @Query("value") String value);
+
+    @POST("/solace/saveData.php")
+    Call<ResponseModel> saveFcmToken(@Body HashMap<String, String> data);
+
+    @POST("/solace/bookRickshaw.php")
+    Call<ResponseModel> bookRickshaw(@Body HashMap<String, String> data);
+
+    @POST("/solace/getBookingDataById.php")
+    Call<BookingModel> getBookingDataById(@Query("id") String id);
+
+    @POST("/solace/getBookingDataByCompletedStatus.php")
+    Call<List<BookingModel>> getBookingDataByCompletedStatus();
+
+    @POST("/solace/completeRide.php")
+    Call<ApiResponse> completeRide(@Body HashMap<String, String> data);
+
+    @POST("/solace/bookRide.php")
+    Call<ApiResponse> bookRide(@Body HashMap<String, String> data);
 }
