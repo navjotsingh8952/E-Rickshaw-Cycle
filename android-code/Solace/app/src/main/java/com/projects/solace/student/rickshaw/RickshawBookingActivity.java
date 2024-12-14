@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
@@ -26,15 +27,14 @@ import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.PolylineOptions;
-import com.google.android.libraries.places.api.Places;
-import com.google.android.libraries.places.widget.Autocomplete;
-import com.google.android.libraries.places.widget.model.AutocompleteActivityMode;
 import com.projects.solace.R;
 import com.projects.solace.common.Constants;
 import com.projects.solace.common.DirectionsAPI;
+import com.projects.solace.common.GeocodingAPI;
+import com.projects.solace.common.RetrofitClient;
 import com.projects.solace.models.DirectionsResponse;
+import com.projects.solace.models.GeocodingResponse;
 
-import java.util.Arrays;
 import java.util.List;
 
 import retrofit2.Call;
@@ -48,9 +48,10 @@ public class RickshawBookingActivity extends AppCompatActivity implements OnMapR
 
     private final Context context = RickshawBookingActivity.this;
     private GoogleMap mMap;
-    private FusedLocationProviderClient fusedLocationClient;
     private TextView tvPickupLocation, tvDropLocation;
     private Button btnBookRickshaw;
+
+    private FusedLocationProviderClient fusedLocationProviderClient;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,8 +64,16 @@ public class RickshawBookingActivity extends AppCompatActivity implements OnMapR
 
     private void listeners() {
         // Set listeners for location selection
-        tvPickupLocation.setOnClickListener(v -> openAutocomplete(1)); // 1 for pickup
-        tvDropLocation.setOnClickListener(v -> openAutocomplete(2));  // 2 for drop
+        tvPickupLocation.setOnClickListener(v -> {
+            Intent intent = new Intent(this, LocationPickerActivity.class);
+            intent.putExtra("location", "pickup");
+            startActivity(intent);
+        }); // 1 for pickup
+        tvDropLocation.setOnClickListener(v -> {
+            Intent intent = new Intent(this, LocationPickerActivity.class);
+            intent.putExtra("location", "drop");
+            startActivity(intent);
+        });  // 2 for drop
         btnBookRickshaw.setOnClickListener(view -> {
             onBackPressed();  // Navigate back to the previous activity
         });
@@ -76,12 +85,8 @@ public class RickshawBookingActivity extends AppCompatActivity implements OnMapR
         setSupportActionBar(toolbar);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true); // Show the back button
         getSupportActionBar().setHomeButtonEnabled(true); // This ensures the button is clickable
+        fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
 
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
-        // Initialize Places SDK
-        Places.initialize(getApplicationContext(), Constants.API_KEY);
-
-        // Initialize map
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.map);
         if (mapFragment != null) {
@@ -100,7 +105,6 @@ public class RickshawBookingActivity extends AppCompatActivity implements OnMapR
         }
         if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
-
         }
     }
 
@@ -115,15 +119,12 @@ public class RickshawBookingActivity extends AppCompatActivity implements OnMapR
             mMap.addMarker(new MarkerOptions().position(Constants.dropLatLng).title("Drop Location"));
             fetchDirections();
             btnBookRickshaw.setVisibility(View.VISIBLE);
-            return;
         }
-
-
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
             return;
         }
-        fusedLocationClient.getLastLocation().addOnCompleteListener(task -> {
+        fusedLocationProviderClient.getLastLocation().addOnCompleteListener(task -> {
             if (task.isSuccessful() && task.getResult() != null) {
                 Location location = task.getResult();
                 double latitude = location.getLatitude();
@@ -141,48 +142,9 @@ public class RickshawBookingActivity extends AppCompatActivity implements OnMapR
                 System.out.println("Location not available");
             }
         });
+
     }
 
-    private void openAutocomplete(int requestCode) {
-        // Launch the autocomplete intent
-        Intent intent = new Autocomplete.IntentBuilder(AutocompleteActivityMode.FULLSCREEN,
-                Arrays.asList(com.google.android.libraries.places.api.model.Place.Field.LAT_LNG,
-                        com.google.android.libraries.places.api.model.Place.Field.NAME))
-                .build(this);
-        startActivityForResult(intent, requestCode);
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-
-        if (resultCode == RESULT_OK) {
-            com.google.android.libraries.places.api.model.Place place = Autocomplete.getPlaceFromIntent(data);
-
-            if (requestCode == 1) {
-                Constants.pickupLatLng = place.getLatLng();
-                Constants.pickupLocationName = place.getName();
-                tvPickupLocation.setText(Constants.pickupLocationName);
-                mMap.addMarker(new MarkerOptions().position(Constants.pickupLatLng).title("Pickup Location"));
-                mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(Constants.pickupLatLng, 15));
-            } else if (requestCode == 2) {
-                Constants.dropLatLng = place.getLatLng();
-                Constants.dropLocationName = place.getName();
-                tvDropLocation.setText(Constants.dropLocationName);
-                mMap.addMarker(new MarkerOptions().position(Constants.dropLatLng).title("Drop Location"));
-                mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(Constants.dropLatLng, 15));
-            }
-            if (Constants.pickupLatLng == null || Constants.dropLatLng == null) {
-                return;
-            }
-            mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(Constants.pickupLatLng, 15));
-            mMap.clear();
-            mMap.addMarker(new MarkerOptions().position(Constants.pickupLatLng).title("Pickup Location"));
-            mMap.addMarker(new MarkerOptions().position(Constants.dropLatLng).title("Drop Location"));
-            fetchDirections();
-            btnBookRickshaw.setVisibility(View.VISIBLE);
-        }
-    }
 
     private void fetchDirections() {
         // Create Retrofit instance
@@ -236,4 +198,68 @@ public class RickshawBookingActivity extends AppCompatActivity implements OnMapR
         }
         return super.onOptionsItemSelected(item);
     }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (Constants.pickupLatLng != null) {
+            fetchLocationName("pickup");
+        }
+        if (Constants.dropLatLng != null) {
+            fetchLocationName("drop");
+        }
+        if (Constants.pickupLatLng != null && Constants.dropLatLng != null) {
+
+            tvDropLocation.setText(Constants.dropLocationName);
+            tvPickupLocation.setText(Constants.pickupLocationName);
+            mMap.clear();
+            mMap.addMarker(new MarkerOptions().position(Constants.pickupLatLng).title("Pickup Location"));
+            mMap.addMarker(new MarkerOptions().position(Constants.dropLatLng).title("Drop Location"));
+            fetchDirections();
+            btnBookRickshaw.setVisibility(View.VISIBLE);
+        }
+    }
+
+
+    public void fetchLocationName(String location) {
+        // Create Retrofit instance and API interface
+        GeocodingAPI api = RetrofitClient.getGeocodingAPIService();
+
+        String latlng = "";
+        if (location.equals("pickup")) {
+            latlng = Constants.pickupLatLng.latitude + "," + Constants.pickupLatLng.longitude;
+        } else if (location.equals("drop")) {
+            latlng = Constants.dropLatLng.latitude + "," + Constants.dropLatLng.longitude;
+        }
+        // Format latlng
+
+        // Make the API call
+        Call<GeocodingResponse> call = api.getGeocoding(latlng, Constants.API_KEY);
+        call.enqueue(new Callback<GeocodingResponse>() {
+            @Override
+            public void onResponse(Call<GeocodingResponse> call, Response<GeocodingResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    // Parse the response to get location name
+                    String locationName = response.body().getResults().get(0).getFormattedAddress();
+                    Log.d("LocationName", locationName);
+                    if (location.equals("pickup")) {
+                        Constants.pickupLocationName = locationName;
+                        tvPickupLocation.setText(locationName);
+                    } else if (location.equals("drop")) {
+                        Constants.dropLocationName = locationName;
+                        tvDropLocation.setText(locationName);
+                    }
+                    // You can update UI or pass this location name as needed
+                } else {
+                    Log.e("GeocodingError", "Failed to fetch location name: " + response.message());
+                }
+            }
+
+            @Override
+            public void onFailure(Call<GeocodingResponse> call, Throwable t) {
+                Log.e("GeocodingError", "API call failed: " + t.getMessage());
+            }
+        });
+    }
+
 }

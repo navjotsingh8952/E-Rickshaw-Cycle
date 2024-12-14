@@ -41,9 +41,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="10dp"
+                android:drawablePadding="10dp"
                 android:hint="@string/select_pickup_location"
                 android:padding="12dp"
-                android:textColor="@color/quantum_black_100" />
+                android:textColor="@color/quantum_black_100"
+                app:drawableStartCompat="@drawable/baseline_location_on_24"
+                app:drawableTint="@color/red" />
 
             <View
                 android:layout_width="match_parent"
@@ -56,9 +59,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="10dp"
+                android:drawablePadding="10dp"
                 android:hint="@string/select_drop_location"
                 android:padding="12dp"
-                android:textColor="@color/quantum_black_100" />
+                android:textColor="@color/quantum_black_100"
+                app:drawableStartCompat="@drawable/baseline_location_on_24"
+                app:drawableTint="@color/green" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 

@@ -26,6 +26,7 @@ import com.projects.solace.models.ResponseModel;
 
 import java.util.HashMap;
 import java.util.Objects;
+import java.util.Random;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -35,9 +36,9 @@ public class RickshawMainActivity extends AppCompatActivity {
     private final Context context = RickshawMainActivity.this;
     private final Handler handler = new Handler();
     AlertDialog dialog;
-    private TextView tvSearch, tvEstimate, tvDriver;
+    private TextView tvSearch, tvEstimate, tvDriver, tvOTP;
     private TextView tvPickupLocation, tvDropLocation, tvDistance;
-    private LinearLayout llPickupDrop;
+    private LinearLayout llPickupDrop, llOTP;
     private Button btnBookRickshaw;
     private String bookingId;
     private Runnable runnable;
@@ -57,13 +58,7 @@ public class RickshawMainActivity extends AppCompatActivity {
             Intent intent = new Intent(context, RickshawBookingActivity.class);
             startActivity(intent);
         });
-        btnBookRickshaw.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                showWaitingDialog();
-
-            }
-        });
+        btnBookRickshaw.setOnClickListener(view -> showWaitingDialog());
     }
 
     private void showWaitingDialog() {
@@ -104,7 +99,13 @@ public class RickshawMainActivity extends AppCompatActivity {
         data.put("money", Constants.amount);
         data.put("user_email", Constants.email);
         data.put("user_name", Constants.name);
+        Random random = new Random();
+        int randomNumber = 1000 + random.nextInt(9000); // Generates a 4-digit random number
 
+        data.put("otp", String.valueOf(randomNumber));
+
+        llOTP.setVisibility(View.VISIBLE);
+        tvOTP.setText(String.valueOf(randomNumber));
         // Make the request asynchronously
         apiService.bookRickshaw(data).enqueue(new Callback<ResponseModel>() {
             @Override
@@ -141,9 +142,12 @@ public class RickshawMainActivity extends AppCompatActivity {
         tvDistance = findViewById(R.id.tvDistance);
         tvEstimate = findViewById(R.id.tvEstimate);
         tvDriver = findViewById(R.id.tvDriver);
+        tvOTP = findViewById(R.id.tvOTP);
         btnBookRickshaw = findViewById(R.id.btnBookRickshaw);
         llPickupDrop = findViewById(R.id.llPickupDrop);
+        llOTP = findViewById(R.id.llOTP);
         llPickupDrop.setVisibility(View.GONE);
+        llOTP.setVisibility(View.GONE);
         btnBookRickshaw.setVisibility(View.GONE);
         pickupDropStuff();
     }
@@ -158,7 +162,7 @@ public class RickshawMainActivity extends AppCompatActivity {
             tvPickupLocation.setText(Constants.pickupLocationName);
             tvDropLocation.setText(Constants.dropLocationName);
             tvDistance.setText(Constants.distance);
-            Constants.amount = "Rs " + getAmount(Constants.distance);
+            Constants.amount = String.valueOf(getAmount(Constants.distance));
             tvEstimate.setText(Constants.amount);
             if (Constants.driverName != null) {
                 tvDriver.setText(Constants.driverName + " accepted the request");
@@ -169,7 +173,7 @@ public class RickshawMainActivity extends AppCompatActivity {
 
     private int getAmount(String distance) {
         double distanceInKm = Double.parseDouble(distance.split(" ")[0]);
-        return (int) (distanceInKm * 20);
+        return (int) (distanceInKm * 25);
     }
 
     @Override

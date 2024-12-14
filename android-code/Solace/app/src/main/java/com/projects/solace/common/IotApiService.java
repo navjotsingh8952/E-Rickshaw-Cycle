@@ -42,6 +42,9 @@ public interface IotApiService {
     @POST("/solace/completeRide.php")
     Call<ApiResponse> completeRide(@Body HashMap<String, String> data);
 
+    @POST("/solace/startRide.php")
+    Call<ApiResponse> startRide(@Body HashMap<String, String> data);
+
     @POST("/solace/bookRide.php")
     Call<ApiResponse> bookRide(@Body HashMap<String, String> data);
 }
