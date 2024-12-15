@@ -56,7 +56,7 @@ public class DriverActivity extends AppCompatActivity {
             public void run() {
                 refreshList();
                 // Post the runnable again after 10 seconds (10000 milliseconds)
-                handler.postDelayed(this, 10000);
+                handler.postDelayed(this, 5000);
             }
         };
 
@@ -89,13 +89,14 @@ public class DriverActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     List<BookingModel> updatedRides = response.body();
                     // Update the adapter with the new data
+
                     if (rideList == null) {
                         rideList = new ArrayList<>();
-                        rideAdapter = new RideAdapter(context, rideList);
+                        rideAdapter = new RideAdapter(context, updatedRides);
                         listView.setAdapter(rideAdapter);
                     } else {
                         rideList.clear();  // Clear the old data
-                        rideList.addAll(response.body());  // Add the new data
+                        rideList.addAll(updatedRides);  // Add the new data
                         rideAdapter.notifyDataSetChanged();
 
                     }

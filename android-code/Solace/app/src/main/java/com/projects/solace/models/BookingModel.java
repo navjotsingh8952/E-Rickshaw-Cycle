@@ -21,8 +21,10 @@ public class BookingModel {
     private String driver_name;
     private int driver_booked;
     private int is_completed;
-    private int 	is_ride_started;
+    private int is_ride_started;
+    private int is_completed_shown_user;
     private String created_at;
     private String otp;
+    private String status;
 
 }

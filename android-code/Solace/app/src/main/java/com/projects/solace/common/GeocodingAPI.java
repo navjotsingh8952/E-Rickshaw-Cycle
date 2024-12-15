@@ -1,4 +1,5 @@
 package com.projects.solace.common;
+
 import com.projects.solace.models.GeocodingResponse;
 
 import retrofit2.Call;

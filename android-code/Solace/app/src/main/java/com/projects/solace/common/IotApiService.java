@@ -1,6 +1,7 @@
 package com.projects.solace.common;
 
 import com.projects.solace.models.ApiResponse;
+import com.projects.solace.models.BikeStatusResponse;
 import com.projects.solace.models.BookingModel;
 import com.projects.solace.models.DataModifiedModel;
 import com.projects.solace.models.ResponseModel;
@@ -36,8 +37,14 @@ public interface IotApiService {
     @POST("/solace/getBookingDataById.php")
     Call<BookingModel> getBookingDataById(@Query("id") String id);
 
+    @POST("/solace/getLastBookingDataByEmail.php")
+    Call<BookingModel> getLastBookingDataByEmail(@Query("user_email") String userEmail);
+
     @POST("/solace/getBookingDataByCompletedStatus.php")
     Call<List<BookingModel>> getBookingDataByCompletedStatus();
+
+    @POST("/solace/rideFeedback.php")
+    Call<ApiResponse> rideFeedback(@Body HashMap<String, String> data);
 
     @POST("/solace/completeRide.php")
     Call<ApiResponse> completeRide(@Body HashMap<String, String> data);
@@ -47,4 +54,11 @@ public interface IotApiService {
 
     @POST("/solace/bookRide.php")
     Call<ApiResponse> bookRide(@Body HashMap<String, String> data);
+
+
+    @POST("/solace/bikeRide.php")
+    Call<ApiResponse> bikeRide(@Body HashMap<String, String> data);
+
+    @GET("/solace/bikeRide.php")
+    Call<BikeStatusResponse> getBikeRide(@Query("bike_id") String bikeId);
 }

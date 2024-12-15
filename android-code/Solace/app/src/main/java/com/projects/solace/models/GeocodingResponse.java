@@ -1,6 +1,7 @@
 package com.projects.solace.models;
 
 import com.google.gson.annotations.SerializedName;
+
 import java.util.List;
 
 public class GeocodingResponse {

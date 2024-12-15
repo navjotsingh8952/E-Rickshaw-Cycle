@@ -13,10 +13,10 @@ import androidx.appcompat.widget.Toolbar;
 
 import com.google.android.material.button.MaterialButton;
 import com.projects.solace.R;
+import com.projects.solace.common.Constants;
 import com.projects.solace.common.IotApiService;
 import com.projects.solace.common.RetrofitClient;
-import com.projects.solace.models.DataModifiedModel;
-import com.projects.solace.models.FieldModel;
+import com.projects.solace.models.BikeStatusResponse;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -28,14 +28,12 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class ECycleBookingActivity extends AppCompatActivity {
-    private final int ID = 28;
     private final Context context = ECycleBookingActivity.this;
     Handler handler = new Handler();
     Runnable runnable;
     int delay = 5000;
     private MaterialButton btnBike1;
     private TextView tvBike1Status;
-    private DataModifiedModel dataModel = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,7 +46,7 @@ public class ECycleBookingActivity extends AppCompatActivity {
 
         findId();
         listeners();
-        getDataFromServer(false);
+        getDataFromServer();
     }
 
     private void listeners() {
@@ -68,35 +66,37 @@ public class ECycleBookingActivity extends AppCompatActivity {
         btnBike1.setEnabled(true);
     }
 
-    private void getDataFromServer(boolean b) {
+    private void getDataFromServer() {
         IotApiService iotApiService = RetrofitClient.getIotApiService();
-        Call<DataModifiedModel> call = iotApiService.get_fields(ID, "android");
-
-        call.enqueue(new Callback<DataModifiedModel>() {
+        iotApiService.getBikeRide("1").enqueue(new Callback<BikeStatusResponse>() {
             @Override
-            public void onResponse(Call<DataModifiedModel> call, Response<DataModifiedModel> response) {
-                dataModel = response.body();
-                if (dataModel != null) {
-
-                    if (dataModel.getField1().getValue().equals("1")) {
-                        long money = calculate(dataModel.getField1());
-                        btnBike1.setText("Pay ₹" + money);
+            public void onResponse(Call<BikeStatusResponse> call, Response<BikeStatusResponse> response) {
+                BikeStatusResponse bikeStatusResponse = response.body();
+                if (bikeStatusResponse.getStatus().equals("success")) {
+                    BikeStatusResponse.BikeStatus bikeStatus = bikeStatusResponse.getData().get(0);
+                    if (bikeStatus.getUser_id().equals(Constants.email)) {
+                        if (bikeStatus.getStatus().equals("1")) {
+                            long money = calculate(bikeStatus.getUpdated_at());
+                            btnBike1.setText("Pay ₹" + money);
+                            tvBike1Status.setText("Bike in use");
+                        } else {
+                            btnBike1.setText("Ride");
+                            tvBike1Status.setText("");
+                        }
                     } else {
-                        btnBike1.setText("Ride");
+                        tvBike1Status.setText("Bike not available");
                     }
                 }
             }
 
             @Override
-            public void onFailure(Call<DataModifiedModel> call, Throwable t) {
+            public void onFailure(Call<BikeStatusResponse> call, Throwable t) {
 
             }
         });
     }
 
-    private long calculate(FieldModel field) {
-        String value = field.getValue();
-        String timeStamp = field.getLast_update_time();
+    private long calculate(String timeStamp) {
         try {
             SimpleDateFormat format = new SimpleDateFormat("MMMMM d, yyyy, h:mm a");
             Date startDate = format.parse(timeStamp);
@@ -135,10 +135,17 @@ public class ECycleBookingActivity extends AppCompatActivity {
         handler.postDelayed(runnable = new Runnable() {
             public void run() {
                 handler.postDelayed(runnable, delay);
-                getDataFromServer(false);
+                getDataFromServer();
             }
         }, delay);
         super.onResume();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        getDataFromServer();
+
     }
 
     @Override

@@ -33,12 +33,11 @@ import java.util.Arrays;
 
 public class LocationPickerActivity extends AppCompatActivity implements OnMapReadyCallback {
     private final Context context = LocationPickerActivity.this;
-    private GoogleMap mMap;
-    private FusedLocationProviderClient fusedLocationClient;
-
     LatLng selectedLatLng;
     String selectedLocationName;
     String location;
+    private GoogleMap mMap;
+    private FusedLocationProviderClient fusedLocationClient;
     private Button btnSelectLocation;
 
     @Override
