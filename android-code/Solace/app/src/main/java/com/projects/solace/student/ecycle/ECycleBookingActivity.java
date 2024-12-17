@@ -75,6 +75,7 @@ public class ECycleBookingActivity extends AppCompatActivity {
                 if (bikeStatusResponse.getStatus().equals("success")) {
                     BikeStatusResponse.BikeStatus bikeStatus = bikeStatusResponse.getData().get(0);
                     if (bikeStatus.getUser_id().equals(Constants.email)) {
+                        btnBike1.setEnabled(true);
                         if (bikeStatus.getStatus().equals("1")) {
                             long money = calculate(bikeStatus.getUpdated_at());
                             btnBike1.setText("Pay ₹" + money);
@@ -84,7 +85,14 @@ public class ECycleBookingActivity extends AppCompatActivity {
                             tvBike1Status.setText("");
                         }
                     } else {
-                        tvBike1Status.setText("Bike not available");
+                        if (bikeStatus.getStatus().equals("1")) {
+                            btnBike1.setEnabled(false);
+                            tvBike1Status.setText("Bike not available");
+                        }else{
+                            btnBike1.setText("Ride");
+                            tvBike1Status.setText("");
+                            btnBike1.setEnabled(true);
+                        }
                     }
                 }
             }

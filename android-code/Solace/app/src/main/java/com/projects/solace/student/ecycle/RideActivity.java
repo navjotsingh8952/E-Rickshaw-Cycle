@@ -152,9 +152,7 @@ public class RideActivity extends AppCompatActivity {
         String timeStamp = bikeStatus.getUpdated_at();
         if (value.equals("0")) {
             tvMoney.setText(String.format(money, 0));
-
             btnSlot.setText("Ride");
-
             llRide.setVisibility(View.GONE);
             return;
         }
@@ -165,7 +163,7 @@ public class RideActivity extends AppCompatActivity {
         tvDuration.setText(String.format(duration, calculateDuration(timeStamp)));
         btnSlot.setText(getString(R.string.pay));
 
-        btnSlot.setEnabled(bikeStatus.getIs_lock().equals("1"));
+        btnSlot.setEnabled(bikeStatus.getIs_lock().equals("0"));
 
     }
 

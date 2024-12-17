@@ -7,6 +7,7 @@
 #define SSID "ADMIN12345"
 #define PASS "ADMIN12345"
 #define LOCK_PIN 15
+#define IR_PIN 16
 
 HTTPClient http;
 WiFiClient wifiClient;
@@ -14,25 +15,44 @@ void setup() {
   // Initialize serial communication
   Serial.begin(115200);
   pinMode(LOCK_PIN, OUTPUT);
+  pinMode(IR_PIN, INPUT_PULLUP);
   initWiFi();
   delay(2000);
 
 }
 int lockStatus = 0;
 void loop() {
-  // Fetch the thresholds data from the IoT Server
+  sendDataToServer(digitalRead(IR_PIN));
   getFromServer();
-  if (lockStatus) {
-    digitalWrite(LOCK_PIN, HIGH);
-  } else {
-
-    digitalWrite(LOCK_PIN, LOW);
-  }
+  digitalWrite(LOCK_PIN, lockStatus);
   delay(5000);
+}
+void sendDataToServer(int irStatus) {
+  if (WiFi.status() == WL_CONNECTED) {
+    String url =   "https://codingprojects.help/solace/bikeStatus.php?bike_id=1&is_lock=" + String(irStatus);
+    WiFiClientSecure client;
+    client.setInsecure();  // Skip SSL certificate verification (not recommended for production)
+
+
+    HTTPClient https;
+    https.begin(client, url);  // Specify the URL and client
+    int code = https.GET();
+    if (code == 200) {
+      String payload = https.getString();
+      https.end();  // Close the connection
+      Serial.println(payload);
+    } else {
+      Serial.print("HTTP GET request failed with code: ");
+      Serial.println(code);
+      https.end();  // Close the connection
+    }
+  } else {
+    initWiFi();
+  }
 }
 void getFromServer() {
   if (WiFi.status() == WL_CONNECTED) {
-    String url = "https://codingprojects.help/api/get_values.php?id=28";
+    String url = "https://codingprojects.help/solace/bikeStatus.php?bike_id=1";
     WiFiClientSecure client;
     client.setInsecure();  // Skip SSL certificate verification (not recommended for production)
 
@@ -50,7 +70,7 @@ void getFromServer() {
         Serial.println("Parsing input failed!");
         return;
       }
-      lockStatus = getConvertedFieldData(jsonObject, "field1");
+      lockStatus = getConvertedFieldData(jsonObject, "bike_status");
 
     } else {
       Serial.print("HTTP GET request failed with code: ");
